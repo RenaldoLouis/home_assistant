@@ -11,6 +11,32 @@ const at = (month: number, day: number, hour = 12, minute = 0) =>
 const OCT_6 = new Date(2026, 9, 6, 14);
 
 describe('buildMonthRecap', () => {
+  it('excludes current and historical BCA repayments from spending and comparisons', () => {
+    const recap = buildMonthRecap(
+      [
+        { amount: 25000, category: 'Shopping', date: at(9, 1) },
+        { amount: 25000, category: 'Credit Card Payment', date: at(9, 3) },
+        { amount: 15000, category: 'Food', date: at(8, 2) },
+        {
+          amount: 15000,
+          category: 'Kartu Kredit / Paylater BCA',
+          bank: 'BCA',
+          date: at(8, 4),
+        },
+      ],
+      OCT_6,
+      OCT_6,
+    );
+
+    expect(recap).toMatchObject({
+      total: 25000,
+      expenseCount: 1,
+      netSpend: 25000,
+      categories: [{ category: 'Shopping', total: 25000, share: 1 }],
+      comparison: { previousPeriodTotal: 15000, previousMonthTotal: 15000 },
+    });
+  });
+
   it('totals the month so far, keeping income and other months out of spending', () => {
     const recap = buildMonthRecap(
       [

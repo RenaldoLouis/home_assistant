@@ -78,6 +78,7 @@ import { getAuth } from '@react-native-firebase/auth';
 import headlessTask from '../headlessTask';
 import { NativeModules } from 'react-native';
 import { flushPendingNotificationExpenses } from '../src/notifications/notificationExpenseStore';
+import { buildDayReport, buildExpenseSummary } from '../src/expenses/expenseSummary';
 
 beforeEach(() => {
   getAuth().currentUser = { uid: 'signed-in-uid' };
@@ -88,6 +89,37 @@ describe('notification expense headless task', () => {
     jest.clearAllMocks();
     mockSavedExpenses.clear();
     mockPendingExpenses.clear();
+  });
+
+  it('keeps a myBCA repayment in history and counts the card purchase once', async () => {
+    const notification = {
+      app: 'id.co.bca.mybca',
+      title: 'Financial Diary',
+    };
+    const paidAt = new Date(2026, 9, 5, 12);
+    for (const [category, time] of [
+      ['Shopping', paidAt.getTime() - 1000],
+      ['Credit Card & Paylater', paidAt.getTime()],
+    ]) {
+      await headlessTask({
+        notification: {
+          ...notification,
+          text: `You spent IDR 250,000.00 at ${category}.`,
+          time: String(time),
+        },
+      });
+    }
+
+    const records = [...mockSavedExpenses.values()];
+    const report = buildDayReport(records, paidAt);
+    expect(report).toMatchObject({ total: 250000, weekTotal: 250000, expenseCount: 1 });
+    expect(report.expenses).toHaveLength(2);
+    expect(report.expenses[0]).toMatchObject({ amount: 250000, category: 'Credit Card Payment' });
+    expect(buildExpenseSummary(records, paidAt)).toMatchObject({
+      today: 250000,
+      lastWeek: 250000,
+      lastMonth: 250000,
+    });
   });
 
   it('saves only one expense when the same notification arrives concurrently', async () => {

@@ -120,7 +120,7 @@ export function buildMonthRecap(
       } else if (type === 'investment') {
         investedTotal += amount;
         investmentCount += 1;
-      } else {
+      } else if (type === 'expense') {
         total += amount;
         expenseCount += 1;
         days[date.getDate() - 1].total += amount;

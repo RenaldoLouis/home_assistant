@@ -4,8 +4,13 @@ import {
 } from '../src/expenses/categories';
 
 describe('expense categories', () => {
-  it('keeps Income, Investment and Dating as default editable categories', () => {
-    expect(DEFAULT_EXPENSE_CATEGORIES).toEqual(['Income', 'Investment', 'Dating']);
+  it('offers Credit Card Payment alongside the other default editable categories', () => {
+    expect(DEFAULT_EXPENSE_CATEGORIES).toEqual([
+      'Income',
+      'Investment',
+      'Dating',
+      'Credit Card Payment',
+    ]);
   });
 
   it('combines saved categories with defaults and a fallback option', () => {
@@ -13,6 +18,7 @@ describe('expense categories', () => {
       'Income',
       'Investment',
       'Dating',
+      'Credit Card Payment',
       'Food & Beverage',
       'Uncategorized',
     ]);

@@ -1,6 +1,25 @@
 import { parseExpenseNotification } from '../src/notifications/expenseNotificationParser';
 
 describe('expense notification parser', () => {
+  it.each([
+    ['Credit Card & Paylater', 'Credit Card Payment'],
+    ['Kartu Kredit / Paylater BCA', 'Credit Card Payment'],
+    ['Pembayaran Tagihan Paylater BCA', 'Credit Card Payment'],
+    ['Kategori Pembayaran Kartu Kredit / Paylater BCA', 'Credit Card Payment'],
+    ['Credit Card BCA Payment', 'Credit Card Payment'],
+    ['Credit Card', 'Credit Card'],
+    ['Paylater BCA', 'Paylater BCA'],
+    ['Paylater Store', 'Paylater Store'],
+  ])('classifies the complete myBCA category %s as %s', (raw, category) => {
+    expect(
+      parseExpenseNotification({
+        app: 'com.bca.mybca.omni.android',
+        title: 'Financial Diary',
+        text: `You spent IDR 25,000.00 at ${raw}.`,
+      }),
+    ).toMatchObject({ amount: 25000, category, merchant: raw, type: 'expense' });
+  });
+
   it('extracts the Financial Diary category from the notification body', () => {
     expect(
       parseExpenseNotification({

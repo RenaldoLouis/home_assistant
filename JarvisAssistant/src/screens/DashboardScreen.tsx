@@ -30,7 +30,9 @@ import {
 import { buildDayReport } from '../expenses/expenseSummary';
 import { compactMoney, money } from '../expenses/money';
 import { buildMonthRecap } from '../expenses/monthRecap';
+import { isBcaRepaymentCategory } from '../expenses/categories';
 import { EditableExpense, ExpenseEdit } from '../expenses/types';
+import { transactionTypeOf } from '../expenses/transactionTypes';
 import { UserProfile } from '../auth/types';
 import { Colors } from '../theme/colors';
 import { dashboardStyles as s } from './DashboardScreen.styles';
@@ -555,9 +557,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = props => {
           }
           renderItem={({ item }) => {
             const isIncome = item.type === 'income';
+            const isRepayment = transactionTypeOf(item) === 'credit_repayment';
             const appearance = categoryAppearance(item.category);
             const merchant =
-              item.merchant !== item.category && item.merchant !== 'Unknown'
+              !(isRepayment && isBcaRepaymentCategory(item.merchant, item.bank)) &&
+              item.merchant !== item.category &&
+              item.merchant !== 'Unknown'
                 ? `${item.merchant} · `
                 : '';
             const amountPrefix = isIncome ? '+' : '';
@@ -593,6 +598,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = props => {
                   <Text style={s.expenseMeta}>
                     {merchant}
                     {item.bank} ·{' '}
+                    {isRepayment && 'Excluded from spending · '}
                     {new Date(item.date).toLocaleTimeString('en-GB', {
                       hour: '2-digit',
                       minute: '2-digit',
