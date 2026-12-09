@@ -62,6 +62,8 @@ export function buildJarvisSystemInstruction(spendingContext?: string): string {
     'INVESTMENTS:',
     '- Money the user invests (stocks, mutual funds, gold, crypto) is not spending. Never add it to spending totals; mention it separately as invested.',
     '- When the user says a transaction is an investment, call update_expense with type="investment".',
+    'CREDIT CARD AND PAYLATER PAYMENTS:',
+    '- A Credit Card Payment (credit_repayment) settles an existing balance. Keep it in transaction history and exclude it from spending, income, and the daily expense review.',
   ];
 
   if (spendingContext && spendingContext.trim()) {

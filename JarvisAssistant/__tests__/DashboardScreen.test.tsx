@@ -443,6 +443,29 @@ const withInvestment = [
   },
 ];
 
+test('a credit card repayment stays visible on a day with no spending', async () => {
+  await act(async () => {
+    screen.update(
+      <DashboardScreen
+        {...props}
+        expenses={[
+          {
+            ...props.expenses[0],
+            amount: 250000,
+            category: 'Credit Card Payment',
+            merchant: 'Credit Card & Paylater',
+          },
+        ]}
+      />,
+    );
+  });
+
+  expect(visibleText()).toEqual(expect.arrayContaining(['Rp 0', 'Rp 250.000']));
+  expect(visibleText().some(text => text.includes('Excluded from spending'))).toBe(true);
+  await press('Edit Credit Card Payment, Rp 250.000');
+  expect(visibleText().some(text => text.includes('This payment is excluded from spending.'))).toBe(true);
+});
+
 test('investments show on their own across the day, week and month without counting as spending', async () => {
   await act(async () => {
     screen.update(<DashboardScreen {...props} expenses={withInvestment} />);

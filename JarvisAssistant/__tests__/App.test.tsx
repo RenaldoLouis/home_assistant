@@ -665,7 +665,7 @@ test('starts daily review when onStartDailyReview is called', async () => {
 });
 
 
-test('investments reach the dashboard and Jarvis separately from spending', async () => {
+test('investments and credit card repayments reach the dashboard and Jarvis separately from spending', async () => {
   const today = new Date();
   mockExpenseDocs = [
     {
@@ -684,6 +684,16 @@ test('investments reach the dashboard and Jarvis separately from spending', asyn
         merchant: 'Bibit',
         type: 'investment',
         date: new Date(today.setHours(13, 0, 0, 0)).toISOString(),
+      }),
+    },
+    {
+      id: 'card-payment',
+      data: () => ({
+        amount: 25000,
+        category: 'Credit Card & Paylater',
+        bank: 'BCA',
+        date: new Date(today.setHours(15, 0, 0, 0)).toISOString(),
+        type: 'expense',
       }),
     },
     {
@@ -706,6 +716,9 @@ test('investments reach the dashboard and Jarvis separately from spending', asyn
     latestProps.expenses.find(expense => expense.id === 'stocks'),
   ).toMatchObject({ type: 'investment', category: 'Investment' });
   expect(latestProps.categoryOptions).toContain('Investment');
+  expect(
+    latestProps.expenses.find(expense => expense.id === 'card-payment'),
+  ).toMatchObject({ category: 'Credit Card Payment', amount: 25000 });
 
   const handlers: ToolExecutionHandlers =
     mockSetToolHandlers.mock.calls[
@@ -714,12 +727,16 @@ test('investments reach the dashboard and Jarvis separately from spending', asyn
   const recap = await handlers.onGetDailyRecap?.();
   expect(recap).toContain('IDR 105.000 across 2 expenses');
   expect(recap).toContain('invested IDR 1.500.000');
+  expect((await handlers.onGetDailyExpenses?.())?.expenses).toContainEqual(
+    expect.objectContaining({ id: 'card-payment', type: 'credit_repayment' }),
+  );
 
   const context = mockSetSystemInstruction.mock.calls
     .map(call => String(call[0]))
     .pop();
   expect(context).toContain('invested IDR 1.500.000');
   expect(context).toContain('[ID: stocks] Investment IDR 1.500.000');
+  expect(context).not.toContain('[ID: card-payment]');
 
   const result = await handlers.onUpdateExpense?.({
     expense_id: 'unsorted',

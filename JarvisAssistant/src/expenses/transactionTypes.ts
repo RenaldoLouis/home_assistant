@@ -1,4 +1,8 @@
-import { UNCATEGORIZED_EXPENSE_CATEGORY } from './categories';
+import {
+  isBcaRepaymentCategory,
+  isCreditCardPaymentCategory,
+  UNCATEGORIZED_EXPENSE_CATEGORY,
+} from './categories';
 import { TransactionType } from './types';
 
 const TRANSACTION_TYPES: readonly TransactionType[] = [
@@ -24,13 +28,26 @@ export function parseTransactionType(value: unknown): TransactionType | null {
   return TRANSACTION_TYPES.find(known => known === type) ?? null;
 }
 
-/** Stored records without a known type count as spending. */
-export function transactionTypeOf(record: { type?: unknown }): TransactionType {
-  return parseTransactionType(record.type) ?? 'expense';
+/** Credit card payments use the existing Firestore schema and a reserved category. */
+export function transactionTypeOf(record: {
+  type?: unknown;
+  category?: unknown;
+  bank?: unknown;
+}): TransactionType | 'credit_repayment' {
+  const type = parseTransactionType(record.type) ?? 'expense';
+  if (
+    type === 'expense' &&
+    (isCreditCardPaymentCategory(record.category) ||
+      isBcaRepaymentCategory(record.category, record.bank))
+  ) {
+    return 'credit_repayment';
+  }
+  return type;
 }
 
 /** The type a category implies: Income → income, Investment → investment. */
 export function pairedType(category: string): TransactionType | null {
+  if (isCreditCardPaymentCategory(category)) return 'expense';
   const name = category.trim().toLowerCase();
   const match = Object.entries(PAIRED_CATEGORIES).find(
     ([, paired]) => paired.toLowerCase() === name,

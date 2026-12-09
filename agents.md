@@ -459,6 +459,13 @@ Access 365k tokens of past work via get_observations([IDs]) or mem-search skill.
 
 ## Implementation Log / Context History
 
+### 2026-12-08 — BCA credit card and Paylater repayments
+
+- Keep BCA bill payments in history as `Credit Card Payment`. Central reporting classification excludes them from daily, weekly, monthly and Jarvis spending, while purchase alerts continue to count as expenses.
+- Recognize explicit legacy BCA repayment labels on read. Preserve the merchant and stored type used by notification replay IDs. Firestore accepts the existing record shape. [Notification and correction rules](JarvisAssistant/docs/notification-expense-reader.md#transaction-type-and-category-rules)
+- Verified with 172 Jest tests, TypeScript and a lint comparison against the branch base. The user approved committing and merging after review of the 28 existing lint warnings. Live myBCA notification wording remains unverified.
+- The Dec 9 release handoff calls for building the ARM64 Android release APK from the merged revision.
+
 - 2026-11-25 — Founder selected the ChatGPT mobile app for future Jarvis voice conversations. The first assigned work is personal Boba task retrieval, creation, editing and deletion. [Implementation handoff](JarvisAssistant/docs/chatgpt-voice-boba.md)
 
 

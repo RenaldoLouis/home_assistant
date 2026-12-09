@@ -8,6 +8,7 @@ export interface SavedExpense {
   type?: unknown;
   note?: unknown;
   category?: unknown;
+  bank?: unknown;
 }
 
 export interface DayWeekItem {
@@ -165,7 +166,7 @@ export function buildDayReport<T extends SavedExpense>(
         day.income += entry.amount;
       } else if (entry.type === 'investment') {
         day.invested += entry.amount;
-      } else {
+      } else if (entry.type === 'expense') {
         day.total += entry.amount;
       }
       day.netSpend = day.total - day.income;

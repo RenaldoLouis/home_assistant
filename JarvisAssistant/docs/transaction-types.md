@@ -1,15 +1,15 @@
 # Transaction Types: Expense, Income, Investment
 
-Every record in `users/{uid}/expenses` has a `type`. The type decides which
-total the amount lands in. Only `expense` is spending.
+The reporting classification uses the stored `type` and the repayment category. Ordinary expenses are spending.
 
 | Type | Counts as spending | Shown as | Effect on actual spend |
 |---|---|---|---|
 | `expense` | Yes | `Rp 25.000` (dark) | Adds to it |
 | `income` | No | `+Rp 68.000` (green), `Received: +Rp …` | Subtracts from it (`netSpend = spent − received`) |
 | `investment` | No | `Rp 300.000` (slate `Colors.invest`), `Invested: Rp …` | **None** — money moved into stocks, mutual funds, gold or crypto is saved, not spent |
+| `expense` with `Credit Card Payment` category | No | `Credit Card Payment`, `Excluded from spending` | None |
 
-Records with a missing or unknown `type` count as `expense`
+Records with a missing or unknown `type` use the expense classification, including the repayment category check
 (`transactionTypeOf` in `src/expenses/transactionTypes.ts`).
 
 ## Classification rules (`src/expenses/transactionTypes.ts`)
@@ -21,6 +21,7 @@ One pure module owns the category ↔ type rules. The expense editor, Jarvis's
 - **Paired categories**: `Income` ↔ `income`, `Investment` ↔ `investment`
   (case-insensitive). A paired category always wins: a record whose category is
   `Investment` is an investment.
+- **Credit card payments** use the existing `expense` storage type and the reserved `Credit Card Payment` category. Reports and Jarvis read them as `credit_repayment`. The editor can recategorize historical records. [Notification matching](notification-expense-reader.md#transaction-type-and-category-rules)
 - **Picking a category** (`reclassify(current, { category })`): a paired
   category sets its type, and any other category sets `expense`.
 - **Switching type** (`reclassify(current, { type })`): if the current category

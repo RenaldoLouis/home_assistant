@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Text, TextInput, View, StyleSheet } from 'react-native';
 import { EditableExpense, ExpenseEdit, TransactionType } from '../expenses/types';
 import { buildExpenseUpdate } from '../expenses/expenseEditing';
-import { pairedType, reclassify } from '../expenses/transactionTypes';
+import {
+  pairedType,
+  reclassify,
+  transactionTypeOf,
+} from '../expenses/transactionTypes';
 import { AnimatedPressable } from './AnimatedPressable';
 import { Calendar } from './Calendar';
 import { Sheet } from './Sheet';
@@ -112,7 +116,10 @@ export function ExpenseEditor({
   return (
     <Sheet title="Edit expense" onClose={onClose}>
       <Text style={styles.meta}>
-        {expense.bank} · Changes update your spending totals.
+        {expense.bank} ·{' '}
+        {transactionTypeOf({ category, type, bank: expense.bank }) === 'credit_repayment'
+          ? 'This payment is excluded from spending.'
+          : 'Changes update your spending totals.'}
       </Text>
 
       <Text style={styles.label}>Transaction type</Text>

@@ -45,6 +45,7 @@ import {
   pairedType,
   parseTransactionType,
   reclassify,
+  transactionTypeOf,
 } from './src/expenses/transactionTypes';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from './src/theme/colors';
@@ -53,6 +54,7 @@ import { LoginScreen } from './src/auth/LoginScreen';
 import { UserProfile } from './src/auth/types';
 import {
   buildExpenseCategoryOptions,
+  CREDIT_CARD_PAYMENT_CATEGORY,
   normalizeExpenseCategory,
 } from './src/expenses/categories';
 import {
@@ -340,7 +342,7 @@ function SignedInContent({
             merchant: item.merchant,
             bank: item.bank,
             category: item.category,
-            type: item.type,
+            type: transactionTypeOf(item),
             date: item.date,
             note: item.note || '',
           })),
@@ -386,11 +388,14 @@ function SignedInContent({
         : ''
     }.`;
 
-    if (todayReport.expenses.length === 0) {
-      return `${summaryLine}\nNo transactions recorded today yet.`;
+    const reviewItems = todayReport.expenses.filter(
+      item => transactionTypeOf(item) !== 'credit_repayment',
+    );
+    if (reviewItems.length === 0) {
+      return `${summaryLine}\nNo transactions to review today.`;
     }
 
-    const items = todayReport.expenses.map((item, index) => {
+    const items = reviewItems.map((item, index) => {
       const timeStr = new Date(item.date).toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
@@ -747,9 +752,15 @@ function toEditableExpense(
     return null;
   }
 
-  const category = normalizeExpenseCategory(data.category);
+  const savedCategory = normalizeExpenseCategory(data.category);
+  const bank = normalizeString(data.bank) || 'Unknown';
   const type: TransactionType =
-    pairedType(category) ?? parseTransactionType(data.type) ?? 'expense';
+    pairedType(savedCategory) ?? parseTransactionType(data.type) ?? 'expense';
+  const category =
+    transactionTypeOf({ category: savedCategory, bank, type }) ===
+    'credit_repayment'
+      ? CREDIT_CARD_PAYMENT_CATEGORY
+      : savedCategory;
   const note = normalizeString(data.note);
 
   return {
@@ -757,7 +768,7 @@ function toEditableExpense(
     amount,
     merchant: normalizeString(data.merchant) || 'Unknown',
     category,
-    bank: normalizeString(data.bank) || 'Unknown',
+    bank,
     date: date.toISOString(),
     type,
     ...(note ? { note } : {}),
@@ -766,6 +777,8 @@ function toEditableExpense(
       : {}),
     ...(typeof data.originalCategory === 'string'
       ? { originalCategory: data.originalCategory }
+      : category !== savedCategory
+      ? { originalCategory: savedCategory }
       : {}),
   };
 }

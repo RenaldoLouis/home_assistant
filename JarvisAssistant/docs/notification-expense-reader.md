@@ -135,7 +135,13 @@ The parser classifies notifications as either an **expense** or **income**:
   - Example: `You spent IDR 376,000.00 at Food & Beverage.`
   - The text after `at` or `di` is saved as the category (e.g. `Food & Beverage`).
   - Saved with `type: "expense"`, `category: "Food & Beverage"`, and `merchant: "Food & Beverage"`.
-  - Increments daily and weekly spending totals.
+  - Increments spending totals unless the category identifies a card or Paylater repayment.
+
+- **BCA credit card and Paylater bill payments**:
+  - An explicit bill-payment category such as `Credit Card & Paylater` or `Kartu Kredit / Paylater BCA` is saved as `Credit Card Payment`.
+  - The record retains the amount and payment date in history. Daily, weekly and monthly spending count the original purchase and exclude the repayment.
+  - Exact historical BCA bill-payment labels are recognized when read. For an older repayment whose category is generic, select `Credit Card Payment` in the editor.
+  - BCA describes the bill-payment menu separately from purchase history. [myBCA bill payments](https://www.bca.co.id/id/informasi/Edukatips/2024/05/29/03/17/cara-bayar-tagihan-kartu-kredit-di-mybca) · [Catatan Finansial](https://www.bca.co.id/id/informasi/news-and-features/2023/12/28/09/11/Kelola-Keuangan-Pribadi-via-Catatan-Finansial-di-myBCA)
 
 - **Income Notifications (`You received...` / `Anda menerima...`)**:
   - Example: `You received IDR 68,000.00 from ***ANI ***RIA **BR at Account Transfer ...`
@@ -147,7 +153,7 @@ The parser classifies notifications as either an **expense** or **income**:
 Notifications are never classified as `investment`; the user marks investments in the editor or through Jarvis
 ([transaction-types.md](transaction-types.md)).
 
-The dashboard always includes the default categories `Income`, `Investment` and `Dating`, merges them with categories already seen
+The dashboard always includes the default categories `Income`, `Investment`, `Dating` and `Credit Card Payment`, merges them with categories already seen
 in saved transactions, and lets the user update categories at any time. Unknown or blank categories are normalized to `Uncategorized`. Existing documents without a `type` field default to `"expense"`.
 
 ## Date Rule

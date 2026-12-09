@@ -1,5 +1,7 @@
 import {
   UNCATEGORIZED_EXPENSE_CATEGORY,
+  CREDIT_CARD_PAYMENT_CATEGORY,
+  isBcaRepaymentCategory,
   normalizeExpenseCategory,
 } from '../expenses/categories';
 import { TransactionType } from '../expenses/types';
@@ -185,12 +187,16 @@ export function parseExpenseNotification(
   }
 
   const category = extractCategory(notificationText);
+  const bank = inferBank(sourceApp, sourceTitle);
 
   return {
     amount,
+    // Keep the parsed merchant stable so replay still uses the original ID.
     merchant: category === UNCATEGORIZED_EXPENSE_CATEGORY ? 'Unknown' : category,
-    category,
-    bank: inferBank(sourceApp, sourceTitle),
+    category: isBcaRepaymentCategory(category, bank)
+      ? CREDIT_CARD_PAYMENT_CATEGORY
+      : category,
+    bank,
     type,
     notificationTime: toText(payload.time) || undefined,
     sourceApp,
